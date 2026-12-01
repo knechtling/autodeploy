@@ -72,7 +72,6 @@ packages:
   - waybar
   - bemenu
   - wmenu
-  - rofi
   - mako-notifier
   - swaybg
   - swayidle

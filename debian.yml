@@ -23,5 +23,6 @@
 
   roles:
     - { role: apt, tags: apt }
+    - { role: rofi, tags: rofi }
     - { role: dotfiles, tags: dotfiles }
     - { role: dwl, tags: dwl }

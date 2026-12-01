@@ -1,0 +1,38 @@
+---
+# rofi 2.x from the release tarball. trixie only ships rofi 1.7.5, an X11
+# build that runs through Xwayland; there dwl's tray menu cannot match the
+# clicked window to the menu process and kills it on the click that should
+# pick an entry. rofi >= 2.0 talks Wayland (layer-shell) natively.
+rofi_version: 2.1.1
+rofi_sha256: 4f5777cfcb7a92a189352314d628c826404cf6a53b346bfeb9289436f6aa1cf2
+rofi_url: "https://github.com/davatorium/rofi/releases/download/{{ rofi_version }}/rofi-{{ rofi_version }}.tar.xz"
+rofi_src_root: "/home/{{ user }}/.local/src"
+rofi_src_dir: "{{ rofi_src_root }}/rofi-{{ rofi_version }}"
+rofi_install_prefix: /usr/local
+
+# Wayland and X11 backends (X11 for sessions without layer-shell)
+rofi_build_deps:
+  - meson
+  - ninja-build
+  - flex
+  - bison
+  - pkg-config
+  - libglib2.0-dev
+  - libcairo2-dev
+  - libpango1.0-dev
+  - libgdk-pixbuf-2.0-dev
+  - libxkbcommon-dev
+  - libwayland-dev
+  - wayland-protocols
+  - libxcb1-dev
+  - libxcb-util-dev
+  - libxcb-xkb-dev
+  - libxkbcommon-x11-dev
+  - libxcb-ewmh-dev
+  - libxcb-icccm4-dev
+  - libxcb-randr0-dev
+  - libxcb-cursor-dev
+  - libxcb-xinerama0-dev
+  - libxcb-keysyms1-dev
+  - libxcb-imdkit-dev
+  - libstartup-notification0-dev

@@ -41,8 +41,12 @@ for the user running it. Debian package names and other overrides live in
 ```bash
 ansible-playbook debian.yml -K
 ansible-playbook debian.yml -K --tags dwl    # only rebuild dwl/slstatus
+ansible-playbook debian.yml -K --tags rofi   # only build rofi 2.x
 ```
 
 Not in the Debian archive and not handled: waylock, wallust, walker and
-elephant (install by hand into /usr/local/bin). The user, ssh and emptty
+elephant (install by hand into /usr/local/bin). rofi is packaged only as
+the X11 build 1.7.5, so the rofi role builds 2.x (native Wayland) from the
+release tarball into /usr/local; bump `rofi_version` and `rofi_sha256` in
+`roles/rofi/defaults/main.yml` to update. The user, ssh and emptty
 roles are Arch-only; Debian keeps its own user and display manager.

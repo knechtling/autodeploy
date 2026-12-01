@@ -1,0 +1,80 @@
+---
+- name: Ensure rofi build dependencies are installed
+  ansible.builtin.apt:
+    name: "{{ rofi_build_deps }}"
+    state: present
+  become: true
+
+# Would shadow nothing (/usr/local/bin comes first), but two rofis with
+# different theme syntax support only cause confusion
+- name: Remove the X11-only rofi package
+  ansible.builtin.apt:
+    name: rofi
+    state: absent
+  become: true
+
+- name: Read installed rofi version
+  ansible.builtin.command: "{{ rofi_install_prefix }}/bin/rofi -v"
+  register: rofi_installed
+  changed_when: false
+  failed_when: false
+
+- name: Decide whether rofi needs a build
+  ansible.builtin.set_fact:
+    rofi_needs_build: "{{ (rofi_installed.stdout | default('')) is not search('Version: ' ~ rofi_version ~ '\\b') }}"
+
+- name: Build and install rofi
+  when: rofi_needs_build
+  block:
+    - name: Ensure source directory exists
+      ansible.builtin.file:
+        path: "{{ rofi_src_root }}"
+        state: directory
+        owner: "{{ user }}"
+        group: "{{ user_group }}"
+        mode: "0755"
+      become: true
+
+    - name: Download rofi release tarball
+      ansible.builtin.get_url:
+        url: "{{ rofi_url }}"
+        dest: "{{ rofi_src_root }}/rofi-{{ rofi_version }}.tar.xz"
+        checksum: "sha256:{{ rofi_sha256 }}"
+        mode: "0644"
+      become: true
+      become_user: "{{ user }}"
+      environment: "{{ user_env }}"
+
+    - name: Unpack rofi
+      ansible.builtin.unarchive:
+        src: "{{ rofi_src_root }}/rofi-{{ rofi_version }}.tar.xz"
+        dest: "{{ rofi_src_root }}"
+        remote_src: true
+        creates: "{{ rofi_src_dir }}/meson.build"
+      become: true
+      become_user: "{{ user }}"
+
+    - name: Configure rofi
+      ansible.builtin.command:
+        cmd: >-
+          meson setup build --prefix={{ rofi_install_prefix }}
+          --buildtype=release -Dwayland=enabled -Dxcb=enabled -Dcheck=disabled
+        chdir: "{{ rofi_src_dir }}"
+        creates: "{{ rofi_src_dir }}/build/build.ninja"
+      become: true
+      become_user: "{{ user }}"
+
+    - name: Compile rofi
+      ansible.builtin.command:
+        cmd: ninja -C build
+        chdir: "{{ rofi_src_dir }}"
+      changed_when: true
+      become: true
+      become_user: "{{ user }}"
+
+    - name: Install rofi
+      ansible.builtin.command:
+        cmd: ninja -C build install
+        chdir: "{{ rofi_src_dir }}"
+      changed_when: true
+      become: true
